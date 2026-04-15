@@ -1,0 +1,12 @@
+[
+  {"text": "오늘 홈런 두 방 터졌다", "label": "baseball_direct"},
+  {"text": "9회말 끝내기 분위기 미쳤다", "label": "baseball_direct"},
+  {"text": "선발이 6이닝 1실점이면 충분", "label": "baseball_indirect"},
+  {"text": "bullpen이 불안해서 역전당함", "label": "baseball_indirect"},
+  {"text": "OPS .920 찍는 타자면 MVP급", "label": "baseball_indirect"},
+  {"text": "오늘 비 와서 우산 챙겨", "label": "non_baseball"},
+  {"text": "주말에 카페 가서 책 읽을래", "label": "non_baseball"},
+  {"text": "손흥민 골 장면 봤어?", "label": "sports_non_baseball"},
+  {"text": "농구 4쿼터 클러치 진짜 대박", "label": "sports_non_baseball"},
+  {"text": "F1 예선 랩타임이 너무 촘촘하네", "label": "sports_non_baseball"}
+]

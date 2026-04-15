@@ -1,0 +1,19 @@
+{
+  "exact": [
+    {"term": "홈런", "weight": 3},
+    {"term": "삼진", "weight": 2},
+    {"term": "타석", "weight": 2},
+    {"term": "마운드", "weight": 2}
+  ],
+  "alias": [
+    {"term": "끝내기", "weight": 2},
+    {"term": "클린업", "weight": 2},
+    {"term": "bullpen", "weight": 2},
+    {"term": "walk-off", "weight": 3}
+  ],
+  "regex": [
+    {"pattern": "\\bOPS\\b", "weight": 2},
+    {"pattern": "\\bERA\\b", "weight": 2},
+    {"pattern": "\\b[0-9]{3}\\s*타율\\b", "weight": 2}
+  ]
+}
