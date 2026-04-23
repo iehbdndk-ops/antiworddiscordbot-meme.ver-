@@ -62,11 +62,13 @@ class BaseballTopicMaskerBot(commands.Bot):
     async def on_message(self, message: discord.Message) -> None:
         if message.author.bot or message.webhook_id is not None:
             return
+
         if message.guild is None:
             return
 
         settings = self.get_settings(message.guild.id)
-        if message.channel.id in (settings.allowed_channels or []):
+        target_channels = settings.allowed_channels or []
+        if target_channels and message.channel.id not in target_channels:
             return
 
         kw = self.keyword_filter.evaluate(message.content)

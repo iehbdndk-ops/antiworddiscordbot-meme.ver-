@@ -1,0 +1,1 @@
+from app.moderation.inspector import Inspector

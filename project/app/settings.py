@@ -23,11 +23,16 @@ class GuildSettings:
     original_message_action: str = "delete_and_replace"
     store_original_content: bool = True
 
+    output_channel_id: int | None = None
+    target_channels: list[int] | None = None
+
     def to_record(self) -> dict[str, Any]:
         data = asdict(self)
         data["allowed_channels"] = json.dumps(self.allowed_channels or [])
         data["llm_enabled"] = 1 if self.llm_enabled else 0
         data["store_original_content"] = 1 if self.store_original_content else 0
+        data["target_channels"] = json.dumps(self.target_channels or [])
+        data["allowed_channels"] = json.dumps(self.allowed_channels or [])
         return data
 
     @classmethod
@@ -37,6 +42,12 @@ class GuildSettings:
             allowed_channels = json.loads(allowed_channels_raw)
         except json.JSONDecodeError:
             allowed_channels = []
+
+        target_channels_raw = row.get("target_channels") or "[]"
+        try:
+            target_channels = json.loads(target_channels_raw)
+        except json.JSONDecodeError:
+            target_channels = []
 
         return cls(
             guild_id=row["guild_id"],

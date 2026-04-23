@@ -10,6 +10,37 @@ from .settings import GuildSettings
 class Database:
     """SQLite wrapper for guild settings and moderation logs."""
 
+    def insert_moderation_log(self, data: dict[str, Any]) -> None:
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO moderation_logs (guild_id, channel_id, message_id, user_id, content, decision, confidence,
+                                             reason)
+                VALUES (:guild_id, :channel_id, :message_id, :user_id, :content, :decision, :confidence, :reason)
+                """,
+                data,
+            )
+
+    def insert_keyword_hit(self, data: dict[str, Any]) -> None:
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO keyword_hits (message_id, guild_id, score, matched_terms)
+                VALUES (:message_id, :guild_id, :score, :matched_terms)
+                """,
+                data,
+            )
+
+    def insert_llm_result(self, data: dict[str, Any]) -> None:
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO llm_results (message_id, guild_id, is_baseball, confidence, reason, raw_response, status)
+                VALUES (:message_id, :guild_id, :is_baseball, :confidence, :reason, :raw_response, :status)
+                """,
+                data,
+            )
+
     def __init__(self, db_path: Path) -> None:
         self.db_path = db_path
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -27,6 +58,7 @@ class Database:
                 CREATE TABLE IF NOT EXISTS guild_settings (
                     guild_id INTEGER PRIMARY KEY,
                     allowed_channels TEXT NOT NULL DEFAULT '[]',
+                    target_channels TEXT NOT NULL DEFAULT '[]',
                     log_channel_id INTEGER,
                     mask_mode TEXT NOT NULL DEFAULT 'replace_notice',
                     keyword_threshold REAL NOT NULL DEFAULT 3.0,
@@ -89,6 +121,10 @@ class Database:
             conn.execute(
                 "ALTER TABLE guild_settings ADD COLUMN store_original_content INTEGER NOT NULL DEFAULT 1"
             )
+        if "target_channels" not in columns:
+            conn.execute("ALTER TABLE guild_settings ADD COLUMN target_channels TEXT NOT NULL DEFAULT '[]'")
+        if "target_channels" not in columns:
+            conn.execute("ALTER TABLE guild_settings ADD COLUMN target_channels TEXT NOT NULL DEFAULT '[]'")
 
     def get_or_create_settings(
         self,
@@ -125,18 +161,15 @@ class Database:
         with self._connect() as conn:
             conn.execute(
                 """
-                INSERT INTO guild_settings (
-                    guild_id, allowed_channels, log_channel_id, mask_mode,
-                    keyword_threshold, llm_threshold, llm_enabled,
-                    original_message_action, store_original_content
-                )
-                VALUES (
-                    :guild_id, :allowed_channels, :log_channel_id, :mask_mode,
-                    :keyword_threshold, :llm_threshold, :llm_enabled,
-                    :original_message_action, :store_original_content
-                )
-                ON CONFLICT(guild_id) DO UPDATE SET
+                INSERT INTO guild_settings (guild_id, allowed_channels, target_channels, log_channel_id, mask_mode,
+                                            keyword_threshold, llm_threshold, llm_enabled,
+                                            original_message_action, store_original_content)
+                VALUES (:guild_id, :allowed_channels, :target_channels, :log_channel_id, :mask_mode,
+                        :keyword_threshold, :llm_threshold, :llm_enabled,
+                        :original_message_action, :store_original_content) ON CONFLICT(guild_id) DO
+                UPDATE SET
                     allowed_channels = excluded.allowed_channels,
+                    target_channels = excluded.target_channels,
                     log_channel_id = excluded.log_channel_id,
                     mask_mode = excluded.mask_mode,
                     keyword_threshold = excluded.keyword_threshold,
@@ -146,34 +179,4 @@ class Database:
                     store_original_content = excluded.store_original_content
                 """,
                 record,
-            )
-
-    def insert_moderation_log(self, data: dict[str, Any]) -> None:
-        with self._connect() as conn:
-            conn.execute(
-                """
-                INSERT INTO moderation_logs (guild_id, channel_id, message_id, user_id, content, decision, confidence, reason)
-                VALUES (:guild_id, :channel_id, :message_id, :user_id, :content, :decision, :confidence, :reason)
-                """,
-                data,
-            )
-
-    def insert_keyword_hit(self, data: dict[str, Any]) -> None:
-        with self._connect() as conn:
-            conn.execute(
-                """
-                INSERT INTO keyword_hits (message_id, guild_id, score, matched_terms)
-                VALUES (:message_id, :guild_id, :score, :matched_terms)
-                """,
-                data,
-            )
-
-    def insert_llm_result(self, data: dict[str, Any]) -> None:
-        with self._connect() as conn:
-            conn.execute(
-                """
-                INSERT INTO llm_results (message_id, guild_id, is_baseball, confidence, reason, raw_response, status)
-                VALUES (:message_id, :guild_id, :is_baseball, :confidence, :reason, :raw_response, :status)
-                """,
-                data,
             )
